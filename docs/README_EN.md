@@ -17,7 +17,7 @@ Demonstrate amplitude modulation with a Windows PC, an ESP32-C3 and a crystal ra
 
 Use only for controlled near-field experiments where permitted. Stop transmission and disconnect board power after use. The board starts in test-tone mode.
 
-## Presenting
+## Usage
 
 - Drag a WAV or MP3 into the window to send audio directly to the board without playing desktop notifications. System loopback and microphone input are separate sources.
 - Move and resize the floating window on the presentation display, then lock its position. **F9** toggles visibility. Hiding mutes by default.
