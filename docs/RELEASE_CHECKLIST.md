@@ -6,7 +6,7 @@ Complete this checklist before publishing a stable tag or calling a build produc
 - [ ] Review `git diff` and confirm no secrets, private audio, logs, or local configuration are included.
 - [ ] Confirm the current firmware `.ino` matches the intended release.
 - [ ] Confirm `packaging/AM_Studio_Setup.iss` version and release tag agree.
-- [ ] Choose and add a root `LICENSE` before making the repository public.
+- [ ] Verify that the MIT notice is included in the source and installer.
 - [ ] Confirm third-party assets and dependencies have compatible terms.
 
 ## Build
@@ -38,7 +38,7 @@ Complete this checklist before publishing a stable tag or calling a build produc
 - [ ] Confirm stop/mute behavior and safe power-down procedure.
 
 ## Release publication
-- [ ] Create a tag such as `v1.0.0`.
+- [ ] Create a tag matching the installer version. Use the [release template](maintainers/RELEASE_TEMPLATE.md).
 - [ ] Upload `AM_Studio_Setup_x64.exe` to GitHub Releases.
 - [ ] Attach a firmware binary only if it was rebuilt from the same source revision and tested.
 - [ ] Include known limitations and installation prerequisites in the release notes.

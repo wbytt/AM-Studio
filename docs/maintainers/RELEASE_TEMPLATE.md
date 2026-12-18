@@ -1,4 +1,4 @@
-# AM Studio v1.0.0 — draft release notes
+# AM Studio vX.Y.Z — draft release notes
 
 > Draft only. Review the release checklist and replace this draft with verified results before publishing.
 

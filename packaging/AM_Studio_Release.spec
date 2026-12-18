@@ -3,9 +3,10 @@
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
-ROOT = Path(SPECPATH).resolve().parent.parent
+ROOT = Path(SPECPATH).resolve().parent
 
 datas = [
+    (str(ROOT / 'LICENSE'), '.'),
     (str(ROOT / 'app/ui'), 'app/ui'),
     (str(ROOT / 'audio/Chimes.wav'), 'audio'),
     (str(ROOT / 'packaging/studio.ico'), '.'),

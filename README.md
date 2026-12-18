@@ -1,175 +1,50 @@
-# AM Studio
+# AM Studio · 中波电台
 
-**AM Studio** is a Windows desktop application and ESP32-C3 firmware project for experimenting with audio-driven amplitude-modulated (AM) signals. The desktop app sends audio and control commands to an ESP32-C3 over USB serial; the firmware generates the carrier and provides an onboard RGB status/visualization indicator.
+用一块 ESP32-C3 和一台矿石收音机，演示声音如何调制到中波载波上，又如何从包络中还原。
 
-[English](README_EN.md) · [Hardware](docs/HARDWARE.md) · [Firmware flashing](docs/FIRMWARE_FLASHING.md) · [Serial protocol](docs/SERIAL_PROTOCOL.md) · [Building](docs/BUILDING.md)
+**[下载 Windows x64 安装包](https://github.com/wbytt/AM-Studio/releases/tag/v0.1.0)**　·　[硬件与引脚](docs/HARDWARE.md)　·　[刷写固件](docs/FIRMWARE_FLASHING.md)　·　[English](docs/README_EN.md)
 
-> **Project status:** experimental / personal engineering project. The Windows installer has been built and the app has been exercised on the maintainer's computer. The current FFT-based LED visualizer source is a recent update and should be treated as experimental until it has been compiled, flashed, and tested on the target board. See the release checklist before publishing a stable release.
+![AM Studio 胡桃木面板，1000 kHz 载波、90% 调制深度与朱红色检波包络](docs/media/studio.png)
 
-> **License status:** no open-source license has been selected yet. See [LICENSE_OPTIONS.md](docs/maintainers/LICENSE_OPTIONS.md). Until a license is added, do not assume that the code may be reused, modified, or redistributed.
+*界面预览使用模拟音频。屏幕上的载波周期经过压缩，检波线是原理示意，并非收音机回传的测量值。*
 
-## Features
+## 第一次演示
 
-### Windows application
-- Windows 10/11 x64 desktop application.
-- WebView-based interface with tray controls, F9 hide/show hotkey, and picture-in-picture window behavior.
-- Local WAV/MP3 playback.
-- Windows audio loopback and microphone capture, subject to Windows permissions and selected devices.
-- USB serial connection to the ESP32-C3 at 921600 baud.
-- Frequency, modulation-depth, source, and mute controls.
-- Runtime diagnostics and logs under `%LOCALAPPDATA%\AM_Studio`.
+1. **装好桌面端。** 在 Windows 10/11 x64 上运行 [AM_Studio_Setup_x64.exe](https://github.com/wbytt/AM-Studio/releases/download/v0.1.0/AM_Studio_Setup_x64.exe)。无需 Python。离线演示前请确认已安装 .NET Framework 4.8 和 [WebView2 Evergreen x64](https://developer.microsoft.com/microsoft-edge/webview2/)。缺少 WebView2 时安装器需要联网。
+2. **单独刷写开发板。** 退出 AM Studio 和串口监视器，用 Arduino IDE 打开 [esp32c3_am_tx.ino](firmware/esp32c3_am_tx/esp32c3_am_tx.ino)。本项目使用 ESP32C3 Dev Module、4 MB Flash、USB CDC On Boot Disabled。按[刷写指南](docs/FIRMWARE_FLASHING.md)选择 USB-UART 端口。
+3. **用测试音找台。** 关闭串口监视器，启动 AM Studio，确认右上角显示已连接。先用 1000 kHz 和 1 kHz 测试音调好收音机，再切换到本地音乐。显示“未连接 · 预览”时只能看界面。
+4. **对照原声与包络。** 先将调制深度降到 0%，再推到 90%。观察载波上下边缘的变化，点「提取声音」，将还原曲线与左下角的基带波形对照。
 
-### ESP32-C3 firmware
-- Target board: ESP32-C3 / ESP32-C3-MINI-1 class hardware.
-- LEDC-based carrier generation on GPIO4.
-- Nominal carrier tuning range: 550–1600 kHz.
-- 10 kHz mono audio sample path.
-- USB-UART serial control and audio stream.
-- Onboard WS2812 RGB indicator on GPIO8.
-- Current firmware source includes a self-contained 512-point FFT visualizer, AGC, adaptive noise floor, spectral-flux transient indication, and EMA smoothing. It maps broad voice-oriented frequency bands to a single RGB LED; it is not a multi-band LED strip display.
+> 仅限符合当地规定的受控近场实验。结束时先停止发射，再断开开发板供电。上电默认启动测试音。
 
-## Architecture at a glance
+## 怎么使用
 
-```text
-Windows audio source
-  ├─ Local WAV / MP3
-  ├─ Windows audio loopback
-  └─ Microphone
-        │
-        ▼
-Audio processing / resampling
-10 kHz mono, unsigned 8-bit PCM
-        │
-        ▼
-USB serial (921600 baud)
-        │
-        ▼
-ESP32-C3 firmware
-  ├─ GPIO4: LEDC AM carrier path
-  └─ GPIO8: WS2812 status / audio visualizer
+| 场景 | 操作 |
+| --- | --- |
+| 避免通知声混入 | 选「本地音乐」，拖入 WAV 或 MP3。音频直接发往板端，电脑扬声器不会播放这一路。 |
+| 边讲边演示 | 切到麦克风；播放视频时可切到系统声音。在设置里选择对应设备。 |
+| 切回幻灯片 | 拖动画中画到投影屏，调整右下角并锁定。按 **F9** 显示或隐藏，也可切全屏。默认隐藏时静音。 |
+| 定格波形 | 右上角暂停只冻结图像。播放器暂停只停曲目。要关闭载波，请点「停止发射」。 |
+| 串口连不上 | 退出占用 COM 口的程序，在设置里重扫或手选。运行安装目录下的 `Check_PC.bat`，日志位于 `%LOCALAPPDATA%\AM_Studio`。 |
+
+## 信号路径
+
+```mermaid
+flowchart LR
+  A["本地音乐 · 系统声音 · 麦克风"] --> B["Windows<br/>10 kHz 单声道 PCM"]
+  B -->|"USB 串口 · 921600 bps"| C["ESP32-C3"]
+  T["板载 1 kHz 测试音"] --> C
+  C --> D["GPIO4 · LEDC 调幅"]
+  D -.-> E["矿石收音机检波"]
+  C --> F["GPIO8 · RGB 指示灯"]
 ```
 
-The LED analyzer taps the same incoming PCM stream used by the firmware. FFT processing runs in the main loop, not inside the 10 kHz timing-critical sample ISR. A single RGB LED can only provide a compact timbre/activity cue, not a literal spectrum plot.
+可调范围为 **550–1600 kHz**。当前固件源码还包含实验性的 [512 点 FFT 灯效](firmware/esp32c3_am_tx/LED_VISUALIZER_UPDATE.md)，用一颗 WS2812 表示声音的频段和瞬态变化。该版本的灯效仍待目标板验证。
 
-## Quick start
+## 开发与维护
 
-### 1. Install the Windows application
+[构建 Windows 安装包](docs/BUILDING.md) · [串口协议](docs/SERIAL_PROTOCOL.md) · [更新记录](CHANGELOG.md) · [贡献指南](.github/CONTRIBUTING.md) · [发布检查](docs/RELEASE_CHECKLIST.md)
 
-1. Open the repository's **Releases** page.
-2. Download the latest `AM_Studio_Setup_x64.exe`.
-3. Run the installer on Windows 10/11 x64.
-4. If WebView2 Runtime is missing, the installer uses Microsoft's Evergreen Bootstrapper and therefore may need internet access. For offline computers, install the WebView2 Evergreen Standalone Runtime (x64) first.
-5. .NET Framework 4.8 or later is required. The installer also checks/installs the Microsoft Visual C++ x64 runtime.
+桌面端代码在 [app](app/)，固件在 [firmware](firmware/)。早期界面方案收在 [原型档案](docs/prototypes/)，不随桌面应用安装。
 
-End users do **not** need Python, PyInstaller, or Inno Setup.
-
-### 2. Flash the ESP32-C3 firmware
-
-The firmware is separate from the Windows installer. Follow [docs/FIRMWARE_FLASHING.md](docs/FIRMWARE_FLASHING.md).
-
-Important:
-- Close AM Studio completely before uploading firmware because the app owns the COM port while connected.
-- Select the COM port that currently appears in Windows Device Manager / Arduino IDE. Do not assume the port number remains the same after reconnecting.
-- Close Arduino Serial Monitor and exit Arduino IDE before launching AM Studio again.
-
-### 3. Connect and use
-
-1. Connect the board using a USB data cable.
-2. Make sure the USB-UART device appears as a COM port in Windows.
-3. Close other serial-terminal applications.
-4. Launch AM Studio and select/scan the board's COM port.
-5. The current app/firmware protocol uses a `P` handshake and expects `AM_STUDIO_READY`.
-6. Choose a local audio file, Windows loopback, or microphone source.
-
-If the UI shows **“未连接 · 预览”**, the interface preview is available but the ESP32 is not connected. Check the COM port, serial-port ownership, firmware version, and `studio.log`.
-
-## Hardware
-
-See [docs/HARDWARE.md](docs/HARDWARE.md) for the pin map and limitations.
-
-| Function | Pin / setting |
-|---|---|
-| RF carrier output | GPIO4 |
-| Onboard WS2812 RGB LED | GPIO8 |
-| Serial baud rate | 921600 |
-| Audio sample rate | 10,000 samples/s |
-| Audio format | Mono unsigned 8-bit PCM, centered at 127 |
-| Carrier tuning range | 550–1600 kHz |
-
-The repository does not provide a complete RF output-stage, matching-network, antenna, or enclosure design. Do not assume GPIO4 can directly drive an antenna or arbitrary external load.
-
-## Build from source
-
-Build instructions are in [docs/BUILDING.md](docs/BUILDING.md).
-
-In short, the current Windows release build expects:
-- Windows x64 build machine.
-- CPython 3.14 x64 and the Python Launcher (`py -3.14`).
-- Inno Setup 7.x or 6.x.
-- A short ASCII-only project path is strongly recommended, for example `C:\AMStudioBuild\AM_Studio_Source`.
-
-Run `build_release.bat` from the project root. The output installer is written to `release\AM_Studio_Setup_x64.exe`. Build outputs, local environments, and redistributable installers are intentionally excluded from Git.
-
-## Documentation
-
-- [Hardware and pin mapping](docs/HARDWARE.md)
-- [Firmware flashing](docs/FIRMWARE_FLASHING.md)
-- [Serial protocol](docs/SERIAL_PROTOCOL.md)
-- [Windows release build](docs/BUILDING.md)
-- [Release acceptance checklist](docs/RELEASE_CHECKLIST.md)
-- [Draft v1.0.0 release notes](docs/RELEASE_NOTES_v1.0.0_DRAFT.md)
-- [Contributing and bug reports](CONTRIBUTING.md)
-- [License choices](docs/maintainers/LICENSE_OPTIONS.md)
-
-## Logs and troubleshooting
-
-The application normally stores logs and configuration under:
-
-```text
-%LOCALAPPDATA%\AM_Studio
-```
-
-Useful files:
-- `studio.log` — normal application log.
-- `self-test.log` — startup self-test log.
-- `config.json` — user settings and window position.
-
-If the app cannot write to the user data directory, it may fall back to an `AM_Studio_Data` directory beside the application.
-
-Common serial issue: only one process can own the COM port at a time. Exit AM Studio before flashing firmware; close Arduino Serial Monitor before starting AM Studio.
-
-## Safety and regulatory note
-
-This project can generate signals in the medium-wave frequency range. It is intended for controlled educational/bench experiments only. Use it only where permitted and in compliance with applicable radio regulations. Do not use it for unauthorized broadcasting. The repository does not specify a certified transmitter, antenna system, output power, or compliance-tested RF design. Obtain qualified review before connecting external RF hardware.
-
-## Project structure
-
-```text
-AM-Studio/
-├── app/                    # Python application and WebView UI
-├── audio/                  # Bundled demo audio asset
-├── design/
-│   └── prototypes/         # Early UI explorations
-├── docs/                   # User and maintainer documentation
-├── firmware/
-│   └── esp32c3_am_tx/      # ESP32-C3 Arduino firmware
-├── packaging/              # PyInstaller spec, Inno Setup script, installer assets
-├── tests/                  # Python unit tests
-├── tools/
-│   ├── build/              # Build helpers and prerequisite preparation
-│   └── diagnostics/        # Application self-test scripts
-├── requirements.txt        # Pinned Python dependencies
-├── build_release.bat       # Full Windows release build
-└── compile_installer_only.bat
-```
-
-The repository root keeps only the project entry points and standard project metadata. Build helpers, packaging definitions, diagnostics, and design experiments are grouped by purpose.
-
-## Current validation notes
-
-- The Windows installer was successfully compiled with Inno Setup Compiler 7.1.1 in the maintainer's environment.
-- The installed desktop application and serial connection were exercised on the maintainer's hardware.
-- The current FFT LED visualizer update is included in the firmware source, but should not be called a stable feature until it has been compiled and tested on the target ESP32-C3 board.
-- The bundled `.merged.bin` from earlier project snapshots was intentionally removed because it predates the current LED visualizer source. Publish a matching binary only after rebuilding and verifying it.
-
-See [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) before tagging a release.
+本项目采用 [MIT 许可证](LICENSE)。第三方依赖和运行库沿用各自的许可条款。

@@ -1,5 +1,5 @@
 #define MyAppName "AM Studio"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "0.1.0"
 #define MyAppPublisher "AM Studio"
 #define MyAppExeName "AM_Studio.exe"
 
@@ -38,8 +38,9 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Name: "{app}\audio"; Permissions: users-modify
 
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\dist\AM_Studio\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\audio\*"; DestDir: "{app}\audio"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\audio\Chimes.wav"; DestDir: "{app}\audio"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\tools\diagnostics\Check_PC.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\tools\diagnostics\Check_PC.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "START_HERE_Release.txt"; DestDir: "{app}"; DestName: "START_HERE.txt"; Flags: ignoreversion

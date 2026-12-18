@@ -1,14 +1,15 @@
 # Changelog
 
-Notable changes are documented here.
+## Unreleased
 
-## [Unreleased]
+- Added Chinese and English project guides, a preview of the presentation UI and an MIT license.
+- Restored four missing build helpers and corrected the repository path in the PyInstaller spec.
+- Aligned the installer source version with the beta tag and limited packaged audio to the bundled demo.
+- Refined window controls and local playback, including keyboard seeking.
 
-- Added a 512-point FFT-based audio visualizer to the ESP32-C3 WS2812 indicator source.
-- Added adaptive gain/noise-floor handling, spectral-flux transient indication, and smoothed RGB mapping.
-- Added GitHub project documentation for hardware, firmware flashing, serial protocol, Windows builds, and release acceptance.
-- Removed the stale prebuilt merged firmware image from the repository package; it did not match the updated LED visualizer source.
+## [0.1.0](https://github.com/wbytt/AM-Studio/releases/tag/v0.1.0) · Initial beta
 
-## [1.0.0] - Draft
+- Windows desktop app with four audio sources, tray controls, F9 and picture-in-picture mode.
+- ESP32-C3 firmware source with serial control, AM output and experimental single-LED FFT visualization.
 
-The Windows installer script currently declares version `1.0.0`. Do not publish this section as a final release record until the release checklist is completed and the matching installer/firmware artifacts are verified.
+The Windows installer and board firmware are separate. The FFT changes require validation on the target board.

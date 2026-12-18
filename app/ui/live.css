@@ -18,3 +18,13 @@ select{width:100%;font:inherit;padding:.45em;background:#fffaec;border:1px solid
 #timeline i{background:var(--accent)}
 @media(max-width:900px){body{font-size:1.5vw}nav button{padding:.5em .65em}.tools button{padding:.4em}.status{margin-right:1vw}}
 
+
+/* Group playback controls and separate window actions from transmitter status. */
+.status{padding-right:1.35vw;margin-right:.7vw;border-right:1px solid var(--rule)}
+#player{gap:.9vw;font-variant-numeric:tabular-nums;font-size:1.1em}
+#play{padding:.12em .35em;color:var(--accent)}
+#timeline{width:23vw;min-height:1.4em}
+#timeline i:after{content:"";position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:.72em;aspect-ratio:1;border-radius:50%;background:var(--accent)}
+#timeline:focus-visible{outline:2px solid var(--wave);outline-offset:2px}
+nav button:not(#mute){min-width:13.2vw;justify-content:center}
+@media(max-width:900px){#player{font-size:1.15em}#timeline{width:18vw}#track{max-width:13vw}}
