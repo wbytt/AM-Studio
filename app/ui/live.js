@@ -22,6 +22,8 @@ $('main').insertAdjacentHTML('beforeend','<div id="size" title="拖动缩放"></
 $('#size').onpointerdown=()=>act('drag','size');
 $('.scope footer').innerHTML='<span>载波周期压缩示意</span><div id="player"><button id="play"></button><span id="track"></span><div id="timeline"><i></i></div><time></time></div><span>时间 →</span>';
 $('#play').onclick=()=>act('play');
+$('#timeline').tabIndex=0;
+$('#timeline').setAttribute('aria-label','播放进度');
 control($('#timeline'),0,100,()=>percent,v=>act('seek',v/100),(x,y,w)=>x*100/w);
 let percent=0,setting='',statusText='正在启动',busy=false,tunePending=false;
 sources.forEach((b,i)=>b.onclick=()=>act('source',i));
@@ -59,8 +61,17 @@ async function poll(){
  document.body.classList.toggle('movable',s.pip&&!s.lock);
  $('#player').hidden=source!==1;
  if(source===1){
-  $('#track').textContent=s.track;$('#play').innerHTML=icon(s.paused?'play':'pause');
+  $('#track').textContent=s.track;
+  $('#track').title=s.track;
+  const play=$('#play');
+  if(play.dataset.paused!==String(s.paused)){
+    play.dataset.paused=String(s.paused);
+    play.innerHTML=icon(s.paused?'play':'pause');
+    play.title=s.paused?'继续播放':'暂停音乐';
+    play.setAttribute('aria-label',play.title);
+  }
   percent=s.length?100*s.pos/s.length:0;
+  $('#timeline').setAttribute('aria-valuenow',Math.round(percent));
   $('#timeline i').style.width=percent+'%';
   $('time').textContent=seconds(s.pos)+' / '+seconds(s.length);
  }

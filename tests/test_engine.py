@@ -81,7 +81,7 @@ class Checks(unittest.TestCase):
             finally:e.close()
 
     def test_offline(self):
-        for target in ['app/ui','design/prototypes']:
+        for target in ['app/ui','docs/prototypes']:
             for path in (ROOT/target).iterdir():
                 if path.suffix in ('.html','.css','.js'):
                     self.assertNotRegex(path.read_text(encoding='utf-8-sig'),r'(?i)https?://')

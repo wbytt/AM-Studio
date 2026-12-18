@@ -9,7 +9,7 @@ __pycache__/
 .ruff_cache/
 
 # Build outputs and installers
-build/
+/build/
 dist/
 release/
 redist/
