@@ -1,0 +1,50 @@
+AM Studio · 安装版使用说明
+详细文档：README.md、docs/HARDWARE.md、docs/FIRMWARE_FLASHING.md
+适用于 Windows 10 / 11 x64。
+
+一、首次启动
+1. 从开始菜单或桌面快捷方式启动 AM Studio。
+2. 本安装版采用 PyInstaller ONEDIR 结构，必须保留安装目录中的 AM_Studio.exe 和 _internal 文件夹。不要只复制 AM_Studio.exe。
+3. 安装器会检查 .NET Framework 4.8+、Microsoft Visual C++ x64 Runtime 和 Microsoft Edge WebView2 Runtime。
+4. 如果电脑没有 WebView2，安装器会调用 Microsoft Evergreen Bootstrapper 联网安装。若目标电脑离线，请先在联网电脑下载 WebView2 Evergreen Standalone Installer (x64)，并在目标电脑上安装后再运行 AM Studio 安装程序。
+
+二、音频文件
+1. 可以把 WAV 或 MP3 文件放入安装目录下的 audio 文件夹。
+2. audio 文件夹允许普通用户写入，不需要管理员权限。
+3. 也可以将 WAV/MP3 文件直接拖入 AM Studio 窗口。
+4. 内置 Chimes.wav 随程序打包，作为默认演示音源。
+
+三、设备连接
+1. 将 ESP32-C3 接到 USB-UART 桥接口，使用支持数据传输的 USB 线。
+2. 确认 Windows 设备管理器中出现对应 COM 口。
+3. 关闭 Arduino 串口监视器等占用端口的程序，再启动 AM Studio。
+4. 右上角显示“已连接 COM…”后再进行实际收音测试。“未连接 · 预览”只代表界面预览，不代表开发板已连接。
+5. CH340/CH341、CH343、CP210x 等驱动按开发板实际 USB-UART 芯片安装。安装包不会盲目安装所有厂商驱动。
+6. 固件只需提前刷写一次。AM Studio 不负责自动刷写固件。
+
+四、系统自检
+1. 关闭 AM Studio。
+2. 在安装目录双击 Check_PC.bat。
+3. APP PASS 表示当前自检所覆盖的界面初始化、Bridge 和内置音频解码检查通过。
+4. USB serial candidates 为空不一定是软件故障，可能是未连接开发板或驱动未安装。
+5. Device count 表示枚举到的音频端点数量，不保证麦克风可用。
+6. F9 被其他软件占用时，可使用系统托盘菜单。
+
+五、日志与配置
+日志和配置默认位于：
+%LOCALAPPDATA%\AM_Studio
+
+重点文件：
+- studio.log：正常运行日志
+- self-test.log：自检日志
+- config.json：窗口位置和用户设置
+
+如果用户目录不可写，程序会尝试在安装目录创建 AM_Studio_Data。
+
+六、卸载
+从 Windows“设置 → 应用”中卸载 AM Studio。
+用户后来放入 audio 文件夹的音乐文件应在卸载后保留；正式分发前仍建议在测试机上验证卸载行为。
+
+七、注意
+本软件为未签名构建。请按机房或组织的设备管理策略部署，不要关闭 Windows 安全保护。
+射频实验仅在场地许可和当地法规允许的条件下进行。

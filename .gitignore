@@ -1,0 +1,39 @@
+# Python environments and caches
+.amenv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build outputs and installers
+build/
+dist/
+release/
+redist/
+*.exe
+*.bin
+
+# Runtime state and logs
+AM_Studio_Data/
+*.log
+*.tmp
+config.json
+
+# Local audio: keep only the generated bundled demo asset
+audio/*
+!audio/Chimes.wav
+
+# Local secrets/configuration
+.env
+.env.*
+!.env.example
+
+# IDE / OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
